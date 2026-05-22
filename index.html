@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>宠物友好公约投票</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 16px 36px;
+      background: #ffffff;
+      color: #202020;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+
+    .wrap {
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      color: #234b3f;
+      letter-spacing: .04em;
+    }
+
+    .en {
+      margin-top: 8px;
+      color: #c83232;
+      font-weight: 700;
+      letter-spacing: .05em;
+      font-size: 14px;
+    }
+
+    .sub {
+      margin-top: 12px;
+      color: #777;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .option {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      border: 1px solid #e4e4e4;
+      padding: 14px 12px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      line-height: 1.65;
+      background: #fff;
+      transition: .18s ease;
+    }
+
+    .option:active {
+      transform: scale(.99);
+      background: #f6faf8;
+    }
+
+    .option input {
+      margin-top: 5px;
+      transform: scale(1.18);
+      accent-color: #234b3f;
+    }
+
+    .option span {
+      flex: 1;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 15px 16px;
+      border: none;
+      border-radius: 999px;
+      background: #234b3f;
+      color: #fff;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      letter-spacing: .04em;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .msg {
+      margin-top: 14px;
+      text-align: center;
+      color: #c83232;
+      font-size: 14px;
+      line-height: 1.8;
+      min-height: 24px;
+    }
+
+    .success {
+      color: #234b3f;
+    }
+
+    .foot {
+      margin-top: 18px;
+      text-align: center;
+      color: #aaa;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="header">
+      <h1>宠物友好公约投票</h1>
+      <div class="en">Pet-Friendly Charter Voting</div>
+      <div class="sub">请选择你支持的条款，可多选。提交后，大屏将实时更新支持率。</div>
+    </section>
+
+    <form id="voteForm">
+      <label class="option">
+        <input type="checkbox" value="c1">
+        <span><b>1.</b> 社区内所有出入公共空间的宠物须由成年人牵绳，不得超过规定绳长。</span>
+      </label>
+      <label class="option">
+        <input type="checkbox" value="c2">
+        <span><b>2.</b> 社区设立指定宠物活动区并限定开放时段，让宠物有安全自由活动空间。</span>
+      </label>
+      <label class="option">
+        <input type="checkbox" value="c3">
+        <span><b>3.</b> 所有宠物登记必须包含真实主人联系方式、疫苗信息及绝育状态。</span>
+      </label>
+      <label class="option">
+        <input type="checkbox" value="c4">
+        <span><b>4.</b> 社区范围内禁止无序喂食流浪动物，必须在指定区域及指定时间进行。</span>
+      </label>
+      <label class="option">
+        <input type="checkbox" value="c5">
+        <span><b>5.</b> 发现被遗弃宠物或疑似弃养行为时，可向社区指定救助机构报告，社区按流程跟进。</span>
+      </label>
+      <label class="option">
+        <input type="checkbox" value="c6">
+        <span><b>6.</b> 对宠物造成的扰民事件，社区将优先调解并建议双方协商解决。</span>
+      </label>
+      <label class="option">
+        <input type="checkbox" value="c7">
+        <span><b>7.</b> 宠物主可组织社区宠物活动，如训练、聚会和交流会，需提前登记并保持文明秩序。</span>
+      </label>
+      <label class="option">
+        <input type="checkbox" value="c8">
+        <span><b>8.</b> 上楼未牵绳、未清理粪便者第一次警告，第二次罚款或参加社区管理教育课程。</span>
+      </label>
+      <label class="option">
+        <input type="checkbox" value="c9">
+        <span><b>9.</b> 对流浪动物相关公益领养活动进行社区推广，鼓励居民参与。</span>
+      </label>
+      <label class="option">
+        <input type="checkbox" value="c10">
+        <span><b>10.</b> 公共场合发生宠物伤害事件须启动责任认定与赔偿流程。</span>
+      </label>
+
+      <button type="submit" id="submitBtn">提交投票</button>
+    </form>
+
+    <div class="msg" id="msg"></div>
+    <div class="foot">每台设备建议只提交一次。</div>
+  </main>
+
+  <script>
+    const BMOB_APP_ID = "d6d82451d59eb6fb25fac138b58af6bb";
+    const BMOB_REST_KEY = "65937562a8b79f58a90d6c5175ee0058";
+    const BMOB_API_DOMAIN = "https://api.codenow.cn";
+    const BMOB_TABLE_NAME = "vote";
+    const OBJECT_IDS = {
+      c1: "05f06373b5",
+      c2: "131c404afd",
+      c3: "da6494f298",
+      c4: "c1d6e316f3",
+      c5: "40c179d744",
+      c6: "4f04ca76a0",
+      c7: "35cebfb7c9",
+      c8: "1f00157987",
+      c9: "ac25b57fe6",
+      c10: "3db98e740e"
+    };
+
+    const form = document.getElementById("voteForm");
+    const msg = document.getElementById("msg");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function getHeaders() {
+      return {
+        "Content-Type": "application/json",
+        "X-Bmob-Application-Id": BMOB_APP_ID,
+        "X-Bmob-REST-API-Key": BMOB_REST_KEY
+      };
+    }
+
+    async function incrementVote(id) {
+      const objectId = OBJECT_IDS[id];
+      if (!objectId) throw new Error("找不到条款 objectId：" + id);
+
+      const url = `${BMOB_API_DOMAIN}/1/classes/${BMOB_TABLE_NAME}/${objectId}`;
+
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: getHeaders(),
+        body: JSON.stringify({
+          count: {
+            "__op": "Increment",
+            "amount": 1
+          }
+        })
+      });
+
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || "提交失败");
+      }
+
+      return res.json();
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const selected = [...document.querySelectorAll("input[type='checkbox']:checked")]
+        .map(input => input.value);
+
+      if (selected.length === 0) {
+        msg.className = "msg";
+        msg.textContent = "请至少选择一条公约。";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "提交中...";
+      msg.className = "msg";
+      msg.textContent = "";
+
+      try {
+        await Promise.all(selected.map(id => incrementVote(id)));
+
+        msg.className = "msg success";
+        msg.textContent = "投票成功，谢谢参与！";
+        form.reset();
+      } catch (err) {
+        console.error(err);
+        msg.className = "msg";
+        msg.textContent = "提交失败，请稍后再试，或请主持人手动加票。";
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = "提交投票";
+    });
+  </script>
+</body>
+</html>
